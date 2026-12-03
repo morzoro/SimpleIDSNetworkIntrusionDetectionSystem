@@ -1,0 +1,57 @@
+# Simple IDS configuration. Any key you omit falls back to the built-in default.
+
+logging:
+  log_dir: logs
+  level: INFO            # DEBUG, INFO, WARNING, ERROR
+  max_bytes: 5242880     # rotate log files at 5 MB
+  backup_count: 5
+
+alerts:
+  min_severity: LOW      # LOW, MEDIUM, HIGH, CRITICAL
+  cooldown: 30           # seconds to suppress repeated alerts (same detector + src + dst)
+
+enrichment:
+  reverse_dns: true      # look up the attacker's hostname (only for emitted alerts, cached)
+  dns_timeout: 1.0       # seconds; give up on slow lookups
+
+capture:
+  interface: null        # e.g. eth0, wlan0; null = Scapy default
+  bpf_filter: ""         # e.g. "not port 22" to ignore your own SSH session
+
+detectors:
+  port_scan:
+    enabled: true
+    threshold: 5        # distinct ports...
+    window: 10           # ...within this many seconds
+
+  syn_flood:
+    enabled: true
+    threshold: 200
+    window: 5
+
+  icmp_flood:
+    enabled: true
+    threshold: 100
+    window: 5
+
+  brute_force:
+    enabled: true
+    threshold: 15
+    window: 60
+    # ports: {22: SSH, 3389: RDP, 21: FTP}
+
+  arp_spoof:
+    enabled: true
+    # Pin known-good bindings (recommended for your default gateway):
+    trusted: {}
+    #   192.168.1.1: "aa:bb:cc:dd:ee:ff"
+
+  dns_anomaly:
+    enabled: true
+    max_length: 60
+    entropy_threshold: 4.0
+    min_label_length: 20
+
+  suspicious_port:
+    enabled: true
+    # ports: {4444: "Metasploit default", 6667: "IRC C2"}
